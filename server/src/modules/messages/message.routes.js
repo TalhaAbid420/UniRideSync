@@ -24,7 +24,7 @@ const messageLimiter = rateLimit({
   message: { success: false, message: 'Too many messages sent. Please slow down.' },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.user.id,
+  keyGenerator: (req) => req.user.sub,
 });
 
 // All message routes require a valid access token

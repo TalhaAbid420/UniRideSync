@@ -32,7 +32,8 @@ const getRideOrThrow = async (id, populateDriver = false) => {
  * @param {string} userId
  */
 const assertIsDriver = (ride, userId) => {
-  if (ride.driver._id ? ride.driver._id.toString() : ride.driver.toString() !== userId) {
+  const driverId = ride.driver._id ? ride.driver._id.toString() : ride.driver.toString();
+  if (driverId !== userId) {
     throw new ApiError(403, 'Only the ride driver can perform this action', ERROR.NOT_RIDE_OWNER);
   }
 };

@@ -73,27 +73,27 @@ export function useRideDetail(rideId) {
       .finally(() => setLoading(false));
   }, [rideId]);
 
-  const accept = async (userId) => {
+  const accept = async (requestId) => {
     setActionLoading(true);
     try {
-      await acceptParticipant(rideId, userId);
+      await acceptParticipant(rideId, requestId);
       setRide((prev) => ({
         ...prev,
-        pendingRequests: prev.pendingRequests.filter((p) => p.user.id !== userId),
-        participants: [...prev.participants, prev.pendingRequests.find((p) => p.user.id === userId)].filter(Boolean),
+        pendingRequests: prev.pendingRequests.filter((p) => p.id !== requestId),
+        participants: [...prev.participants, prev.pendingRequests.find((p) => p.id === requestId)].filter(Boolean),
       }));
     } finally {
       setActionLoading(false);
     }
   };
 
-  const decline = async (userId) => {
+  const decline = async (requestId) => {
     setActionLoading(true);
     try {
-      await declineParticipant(rideId, userId);
+      await declineParticipant(rideId, requestId);
       setRide((prev) => ({
         ...prev,
-        pendingRequests: prev.pendingRequests.filter((p) => p.user.id !== userId),
+        pendingRequests: prev.pendingRequests.filter((p) => p.id !== requestId),
       }));
     } finally {
       setActionLoading(false);

@@ -1,19 +1,25 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Car } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import RideHistoryItem from '../components/RideHistoryItem';
 import { useMyRides } from '../../controllers/useRides';
+import { getActiveRide } from '../../services/rideService';
 
 export default function MyRidesPage() {
   const { offered, taken, loading } = useMyRides();
+  const [activeRide, setActiveRide] = useState(null);
+
+  useEffect(() => {
+    getActiveRide().then(setActiveRide).catch(() => {});
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-6 py-10">
-        {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-[#0A1F44]">My Rides</h1>
@@ -35,27 +41,29 @@ export default function MyRidesPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-10">
-            {/* Active Ride Preview */}
-            <div className="bg-gradient-to-r from-[#0A1F44] to-[#1e3a6e] rounded-2xl p-6 text-white shadow-xl">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Active Ride</p>
-                  <h2 className="text-xl font-extrabold">Evening Campus Commuter</h2>
-                  <p className="text-white/60 text-sm mt-1">North Campus Hub → Downtown Tech Center</p>
-                  <p className="text-white/50 text-xs mt-1">Today, 17:30 · 3 seats left · $4.50</p>
+            {activeRide && (
+              <div className="bg-gradient-to-r from-[#0A1F44] to-[#1e3a6e] rounded-2xl p-6 text-white shadow-xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Active Ride</p>
+                    <h2 className="text-xl font-extrabold">{activeRide.title || `${activeRide.origin} to ${activeRide.destination}`}</h2>
+                    <p className="text-white/60 text-sm mt-1">{activeRide.origin} → {activeRide.destination}</p>
+                    <p className="text-white/50 text-xs mt-1">
+                      {new Date(activeRide.departureTime).toLocaleString()} · {activeRide.seatsAvailable} seats left
+                    </p>
+                  </div>
+                  <Link
+                    to={`/rides/${activeRide.id}`}
+                    id="view-active-ride"
+                    className="flex items-center gap-2 bg-white text-[#0A1F44] font-bold px-5 py-2.5 rounded-xl hover:bg-slate-100 transition-all text-sm shadow whitespace-nowrap"
+                  >
+                    <Car className="w-4 h-4" />
+                    View Details
+                  </Link>
                 </div>
-                <Link
-                  to="/rides/ride_005"
-                  id="view-active-ride"
-                  className="flex items-center gap-2 bg-white text-[#0A1F44] font-bold px-5 py-2.5 rounded-xl hover:bg-slate-100 transition-all text-sm shadow whitespace-nowrap"
-                >
-                  <Car className="w-4 h-4" />
-                  View Details
-                </Link>
               </div>
-            </div>
+            )}
 
-            {/* Rides Offered */}
             <div>
               <h2 className="text-lg font-bold text-[#0A1F44] mb-4">
                 Rides Offered
@@ -78,7 +86,6 @@ export default function MyRidesPage() {
               )}
             </div>
 
-            {/* Rides Taken */}
             <div>
               <h2 className="text-lg font-bold text-[#0A1F44] mb-4">
                 Rides Taken

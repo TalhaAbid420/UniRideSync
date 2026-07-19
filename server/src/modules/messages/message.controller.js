@@ -21,7 +21,7 @@ const sendMessage = asyncHandler(async (req, res) => {
 
   return res
     .status(201)
-    .json(new ApiResponse(true, 201, 'Message sent successfully', message));
+    .json(new ApiResponse(201, message, 'Message sent successfully'));
 });
 
 /**
@@ -37,7 +37,7 @@ const getThread = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(true, 200, 'Thread retrieved successfully', result));
+    .json(new ApiResponse(200, result, 'Thread retrieved successfully'));
 });
 
 module.exports = {

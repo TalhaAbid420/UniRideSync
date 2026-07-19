@@ -1,10 +1,10 @@
 const ratingRepository = require('./rating.repository');
 const { checkParticipant } = require('../../utils/participant.util');
 const { findRideById } = require('../rides/ride.repository');
-const { findExistingRequest } = require('../requests/request.repository');
 const ApiError = require('../../utils/ApiError');
 const User = require('../auth/user.model');
 const Ride = require('../rides/ride.model');
+const RideRequest = require('../requests/rideRequest.model');
 
 /**
  * Submits a rating for a completed ride.
@@ -76,9 +76,8 @@ const getUserProfile = async (userId) => {
 
   // Rider:
   // Note: For absolute correctness without loading all requests, we could do an aggregation or query the Requests collection
-  const Request = require('../requests/request.model');
-  const riderCount = await Request.countDocuments({
-    passenger: userId,
+  const riderCount = await RideRequest.countDocuments({
+    riderId: userId,
     status: 'accepted',
   }); 
   // Wait, riderCount above counts all accepted requests. To strictly only count past rides, we need to join Rides.
@@ -95,20 +94,18 @@ const getUserProfile = async (userId) => {
  * Gets a user's unified ride history.
  */
 const getRideHistory = async (userId, { page = 1, limit = 20 }) => {
-  const Request = require('../requests/request.model');
-  
   const skip = (page - 1) * limit;
 
   // We want rides where: user is driver OR user is passenger with accepted request
   // AND ride status is closed or completed.
 
   // First, find all accepted requests for this user
-  const acceptedRequests = await Request.find({
-    passenger: userId,
+  const acceptedRequests = await RideRequest.find({
+    riderId: userId,
     status: 'accepted',
-  }).select('ride').lean();
+  }).select('rideId').lean();
 
-  const rideIds = acceptedRequests.map((r) => r.ride);
+  const rideIds = acceptedRequests.map((r) => r.rideId);
 
   const query = {
     $or: [{ driver: userId }, { _id: { $in: rideIds } }],

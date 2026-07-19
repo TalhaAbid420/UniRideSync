@@ -37,7 +37,7 @@ export default function ParticipantRow({ participant, onAccept, onDecline, loadi
           <>
             <button
               id={`decline-${user?.id}`}
-              onClick={() => onDecline?.(user?.id)}
+              onClick={() => onDecline?.(participant.id)}
               disabled={loading}
               className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium border border-slate-300 text-slate-600 rounded-lg hover:bg-slate-100 hover:border-slate-400 transition-all disabled:opacity-50"
             >
@@ -45,7 +45,7 @@ export default function ParticipantRow({ participant, onAccept, onDecline, loadi
             </button>
             <button
               id={`accept-${user?.id}`}
-              onClick={() => onAccept?.(user?.id)}
+              onClick={() => onAccept?.(participant.id)}
               disabled={loading}
               className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold bg-[#0A1F44] hover:bg-[#0d2a5c] text-white rounded-lg transition-all shadow disabled:opacity-50"
             >
