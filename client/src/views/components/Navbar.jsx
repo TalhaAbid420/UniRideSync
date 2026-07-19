@@ -42,8 +42,8 @@ export default function Navbar() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/');
   };
 
@@ -63,10 +63,10 @@ export default function Navbar() {
   const publicLinks = [
     { label: 'Home', onClick: () => navigate('/') },
     { label: 'About', onClick: () => handleNavClick('#about') },
-    { label: 'For Drivers', onClick: () => handleNavClick('#for-drivers') },
+    { label: 'For Drivers', onClick: () => handleNavClick('#how-it-works') },
     { label: 'Safety', onClick: () => handleNavClick('#why-choose') },
-    { label: 'Reviews', onClick: () => handleNavClick('#reviews') },
-    { label: 'Support', onClick: () => handleNavClick('#support') },
+    { label: 'Reviews', onClick: () => handleNavClick('#about') },
+    { label: 'Support', onClick: () => handleNavClick('#about') },
   ];
 
   const authLinks = [

@@ -27,9 +27,6 @@ const {
   updateRequestSchema,
 } = require('./request.validator');
 
-// All request routes require a valid access token
-router.use(authenticate);
-
 // ─── Nested under rides ───────────────────────────────────────────────────────
 
 /**
@@ -38,6 +35,7 @@ router.use(authenticate);
  */
 router.post(
   '/rides/:rideId/requests',
+  authenticate,
   validate(sendRequestSchema),
   requestController.sendRequest
 );
@@ -50,6 +48,7 @@ router.post(
  */
 router.get(
   '/rides/:rideId/requests',
+  authenticate,
   validate(listRequestsSchema, 'query'),
   requestController.listRequestsForRide
 );
@@ -63,6 +62,7 @@ router.get(
  */
 router.get(
   '/requests/mine',
+  authenticate,
   validate(myRequestsSchema, 'query'),
   requestController.getMyRequests
 );
@@ -74,6 +74,7 @@ router.get(
  */
 router.patch(
   '/requests/:id',
+  authenticate,
   validate(updateRequestSchema),
   requestController.updateRequestStatus
 );

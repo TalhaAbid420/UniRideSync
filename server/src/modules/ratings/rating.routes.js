@@ -23,16 +23,12 @@ router.get(
 );
 
 /**
- * Below routes require authentication
- */
-router.use(authenticate);
-
-/**
  * POST /api/v1/rides/:rideId/ratings
  * Submit a mutual rating for a completed ride.
  */
 router.post(
   '/rides/:rideId/ratings',
+  authenticate,
   validate(rideIdParamSchema, 'params'),
   validate(submitRatingSchema, 'body'),
   ratingController.submitRating
@@ -44,6 +40,7 @@ router.post(
  */
 router.get(
   '/users/:userId/ride-history',
+  authenticate,
   validate(userIdParamSchema, 'params'),
   validate(historyQuerySchema, 'query'),
   ratingController.getRideHistory

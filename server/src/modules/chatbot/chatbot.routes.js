@@ -14,10 +14,8 @@ const chatLimiter = rateLimit({
   message: { success: false, message: 'Too many queries to the AI Assistant. Please slow down.' },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.user.id || req.user.sub,
+  keyGenerator: (req) => req.user.sub,
 });
-
-router.use(authenticate);
 
 /**
  * POST /api/v1/chatbot/message
@@ -25,6 +23,7 @@ router.use(authenticate);
  */
 router.post(
   '/chatbot/message',
+  authenticate,
   chatLimiter,
   validate(sendMessageSchema, 'body'),
   chatbotController.sendMessage

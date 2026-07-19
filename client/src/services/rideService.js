@@ -143,15 +143,15 @@ export async function getMyRides() {
     .map((r) => r.rideId);
 
   const taken = takenRideIds.map((ride) => ({
-    id: ride._id,
-    origin: ride.origin,
-    destination: ride.destination,
-    dateTime: new Date(ride.departureTime).toLocaleString(),
+    id: ride._id || ride,
+    origin: ride.origin || '',
+    destination: ride.destination || '',
+    dateTime: ride.departureTime ? new Date(ride.departureTime).toLocaleString() : '',
     vehicle: ride.vehicleDescription || '',
     passengerCount: 0,
     passengers: [],
     ratingReceived: 0,
-    status: ride.status,
+    status: ride.status || 'unknown',
   }));
 
   return { offered, taken };

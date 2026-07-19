@@ -9,7 +9,7 @@ const ApiResponse = require('../../utils/ApiResponse');
 const submitRating = asyncHandler(async (req, res) => {
   const { rideId } = req.params;
   const { rateeId, score, comment } = req.body;
-  const raterId = req.user.id || req.user.sub;
+  const raterId = req.user.sub;
 
   const rating = await ratingService.submitRating(rideId, raterId, rateeId, score, comment);
 
@@ -36,7 +36,7 @@ const getRideHistory = asyncHandler(async (req, res) => {
   const { page, limit } = req.query;
 
   // Security check: Only the account owner can view their private ride history
-  const actingUserId = req.user.id || req.user.sub;
+  const actingUserId = req.user.sub;
   if (actingUserId !== userId) {
     res.status(403).json(new ApiResponse(403, null, "You are not authorized to view this user's ride history"));
     return;

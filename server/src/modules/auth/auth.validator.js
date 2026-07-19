@@ -32,6 +32,13 @@ const registerSchema = Joi.object({
     'any.required': 'Email is required',
   }),
   password: passwordSchema,
+  phone: Joi.string()
+    .pattern(/^\+?[\d\s\-()]{7,20}$/)
+    .optional()
+    .allow(null, '')
+    .messages({
+      'string.pattern.base': 'Phone number format is invalid',
+    }),
 });
 
 const verifyOtpSchema = Joi.object({

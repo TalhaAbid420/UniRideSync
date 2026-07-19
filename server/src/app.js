@@ -19,15 +19,14 @@ const app = express();
 app.use(helmet());
 app.use(cors({ origin: CLIENT_URL, credentials: true }));
 app.use(express.json({ limit: '10kb' }));
-const sanitize = (obj) => {
-  if (obj && typeof obj === 'object') {
-    for (const key of Object.keys(obj)) {
-      if (key.startsWith('$')) delete obj[key];
-      else if (typeof obj[key] === 'object') sanitize(obj[key]);
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    for (const key of Object.keys(req.body)) {
+      if (key.startsWith('$')) delete req.body[key];
     }
   }
-};
-app.use((req, res, next) => { sanitize(req.body); sanitize(req.params); next(); });
+  next();
+});
 if (NODE_ENV === 'development') app.use(morgan('dev'));
 
 app.get('/health', (req, res) => res.status(200).json({ success: true, message: 'OK' }));

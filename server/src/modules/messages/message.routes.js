@@ -27,17 +27,15 @@ const messageLimiter = rateLimit({
   keyGenerator: (req) => req.user.sub,
 });
 
-// All message routes require a valid access token
-router.use(authenticate);
-
 /**
  * POST /api/v1/rides/:rideId/messages
  * FR-5.x — Send a message to the ride's conversation thread
  */
 router.post(
   '/rides/:rideId/messages',
+  authenticate,
   messageLimiter,
-  validate(createMessageSchema), // body validation defaults to body in validate middleware
+  validate(createMessageSchema),
   messageController.sendMessage
 );
 
@@ -47,6 +45,7 @@ router.post(
  */
 router.get(
   '/rides/:rideId/messages',
+  authenticate,
   validate(getThreadSchema, 'query'),
   messageController.getThread
 );

@@ -53,10 +53,12 @@ const listRides = async (filters = {}, page = 1, limit = 20) => {
   query.status = filters.status || { $in: ['open', 'full'] };
 
   if (filters.origin) {
-    query.origin = { $regex: filters.origin, $options: 'i' };
+    const escaped = filters.origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    query.origin = { $regex: escaped, $options: 'i' };
   }
   if (filters.destination) {
-    query.destination = { $regex: filters.destination, $options: 'i' };
+    const escaped = filters.destination.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    query.destination = { $regex: escaped, $options: 'i' };
   }
   if (filters.date) {
     // Match any time within the given calendar day (UTC)

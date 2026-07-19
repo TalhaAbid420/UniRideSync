@@ -557,6 +557,7 @@ export default function SignupPage() {
           name: formData.name,
           email: formData.email,
           password: formData.password,
+          phone: formData.phone || undefined,
         });
         setStep(2);
       } catch (err) {

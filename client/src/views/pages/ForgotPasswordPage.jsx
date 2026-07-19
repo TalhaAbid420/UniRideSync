@@ -20,8 +20,8 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLocalError('');
 
-    if (!email.endsWith('.edu')) {
-      setLocalError('Please enter a valid university email address (.edu).');
+    if (!email.endsWith('.edu') && !email.endsWith('.edu.pk')) {
+      setLocalError('Please enter a valid university email address (.edu or .edu.pk).');
       return;
     }
 

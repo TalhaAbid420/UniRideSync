@@ -36,14 +36,14 @@ export default function DashboardPage() {
   const [visibleCount, setVisibleCount] = useState(6);
 
   const sortedRides = [...rides].sort((a, b) => {
-    if (sort === 'price_asc') return a.price - b.price;
+    if (sort === 'date_asc') return new Date(a.departureTime) - new Date(b.departureTime);
     return 0; // latest = default order
   });
 
   const visibleRides = sortedRides.slice(0, visibleCount);
 
   const handleSearch = (filters) => {
-    const sortFilter = sort === 'price_asc' ? { ...filters, sort: 'price_asc' } : filters;
+    const sortFilter = sort === 'date_asc' ? { ...filters, sort: 'date_asc' } : filters;
     search(sortFilter);
     setVisibleCount(6);
   };
@@ -95,15 +95,15 @@ export default function DashboardPage() {
               Latest First
             </button>
             <button
-              id="sort-price"
-              onClick={() => handleSort('price_asc')}
+              id="sort-date"
+              onClick={() => handleSort('date_asc')}
               className={`text-sm font-medium px-4 py-2 rounded-xl border transition-all ${
-                sort === 'price_asc'
+                sort === 'date_asc'
                   ? 'bg-[#0A1F44] text-white border-[#0A1F44] shadow'
                   : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
               }`}
             >
-              Price: Low to High
+              Earliest First
             </button>
           </div>
         </div>

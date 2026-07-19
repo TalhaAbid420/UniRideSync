@@ -94,10 +94,9 @@ const userSchema = new Schema(
  * Pre-save hook: hash password before saving if it has been modified.
  * Uses cost factor 12 as mandated by the security baseline.
  */
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, BCRYPT_SALT_ROUNDS);
-  next();
 });
 
 /**

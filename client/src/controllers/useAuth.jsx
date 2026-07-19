@@ -14,7 +14,14 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [pendingRegistration, setPendingRegistration] = useState(null);
+  const [pendingRegistration, setPendingRegistration] = useState(() => {
+    try {
+      const stored = localStorage.getItem('uniride_pending_registration');
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     const storedUser = getCurrentUser();
@@ -42,7 +49,9 @@ export function AuthProvider({ children }) {
     setError(null);
     try {
       const result = await registerService(data);
-      setPendingRegistration({ email: data.email, password: data.password });
+      const pending = { email: data.email, password: data.password };
+      setPendingRegistration(pending);
+      localStorage.setItem('uniride_pending_registration', JSON.stringify(pending));
       return result;
     } catch (err) {
       setError(err.message);
@@ -61,6 +70,7 @@ export function AuthProvider({ children }) {
         const { user: loggedInUser } = await loginService(email, pendingRegistration.password);
         setUser(loggedInUser);
         setPendingRegistration(null);
+        localStorage.removeItem('uniride_pending_registration');
         return loggedInUser;
       }
       return null;

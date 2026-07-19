@@ -24,16 +24,13 @@ const {
   listRidesSchema,
 } = require('./ride.validator');
 
-// All ride routes require a valid access token
-router.use(authenticate);
-
 // ─── Collection routes ────────────────────────────────────────────────────────
 
 /**
  * POST /api/v1/rides
  * FR-2.1 — Create a ride
  */
-router.post('/', validate(createRideSchema), rideController.createRide);
+router.post('/', authenticate, validate(createRideSchema), rideController.createRide);
 
 /**
  * GET /api/v1/rides
@@ -47,7 +44,7 @@ router.get('/', validate(listRidesSchema, 'query'), rideController.listRides);
  * GET /api/v1/rides/my
  * Get all rides posted by the authenticated user
  */
-router.get('/my', rideController.getMyRides);
+router.get('/my', authenticate, rideController.getMyRides);
 
 // ─── Single-resource routes ───────────────────────────────────────────────────
 
@@ -55,24 +52,24 @@ router.get('/my', rideController.getMyRides);
  * GET /api/v1/rides/:id
  * FR-2.3 — Get a single ride by ID
  */
-router.get('/:id', rideController.getRideById);
+router.get('/:id', authenticate, rideController.getRideById);
 
 /**
  * PATCH /api/v1/rides/:id
  * FR-2.4 — Update ride details (driver only; ride must be open)
  */
-router.patch('/:id', validate(updateRideSchema), rideController.updateRide);
+router.patch('/:id', authenticate, validate(updateRideSchema), rideController.updateRide);
 
 /**
  * PATCH /api/v1/rides/:id/cancel
  * FR-2.5 — Cancel a ride (driver only)
  */
-router.patch('/:id/cancel', rideController.cancelRide);
+router.patch('/:id/cancel', authenticate, rideController.cancelRide);
 
 /**
  * PATCH /api/v1/rides/:id/complete
  * FR-2.5 — Mark ride as completed (driver only)
  */
-router.patch('/:id/complete', rideController.completeRide);
+router.patch('/:id/complete', authenticate, rideController.completeRide);
 
 module.exports = router;

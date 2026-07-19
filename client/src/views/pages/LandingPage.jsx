@@ -106,7 +106,7 @@ export default function LandingPage() {
       </section>
 
       {/* Why UniRideSync */}
-      <section className="py-20 px-6 bg-white">
+      <section id="about" className="py-20 px-6 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-14">
             <h2 className="text-3xl font-extrabold text-[#0A1F44] mb-3">Why UniRideSync?</h2>
@@ -176,7 +176,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Banner */}
-      <section className="py-20 px-6 bg-[#0A1F44]">
+      <section id="why-choose" className="py-20 px-6 bg-[#0A1F44]">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">
             Ready to change how you commute?

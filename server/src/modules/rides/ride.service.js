@@ -62,7 +62,7 @@ const createRide = async (driverId, data) => {
   }
 
   const ride = await rideRepository.createRide({ driver: driverId, ...data });
-  return ride;
+  return rideRepository.findRideById(ride._id, true);
 };
 
 /**

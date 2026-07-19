@@ -1,4 +1,4 @@
-const { findRideById, findRidesByDriver } = require('../modules/rides/ride.repository');
+const { findRideById } = require('../modules/rides/ride.repository');
 const { findExistingRequest } = require('../modules/requests/request.repository');
 /**
  * Verifies if a user is allowed to access resources for a ride (messages, ratings).

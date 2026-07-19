@@ -26,7 +26,7 @@ const sendMessage = async (rideId, senderId, text) => {
     throw new ApiError(
       404,
       'Thread not found',
-      errorCodes.THREAD_NOT_FOUND || 'THREAD_NOT_FOUND'
+      errorCodes.THREAD_NOT_FOUND
     );
   }
 
@@ -47,7 +47,7 @@ const getThread = async (rideId, userId, { page = 1, limit = 50 }) => {
     throw new ApiError(
       404,
       'Thread not found',
-      errorCodes.THREAD_NOT_FOUND || 'THREAD_NOT_FOUND'
+      errorCodes.THREAD_NOT_FOUND
     );
   }
 

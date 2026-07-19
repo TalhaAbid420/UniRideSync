@@ -69,7 +69,7 @@ const buildTokenPayload = (user) => ({
  *   2. Generates + stores OTP
  *   3. Sends OTP email
  */
-const register = async ({ name, email, password }) => {
+const register = async ({ name, email, password, phone }) => {
   // FR-1.3: reject non-university emails
   assertUniversityEmail(email);
 
@@ -80,7 +80,7 @@ const register = async ({ name, email, password }) => {
   }
 
   // Create user (password hashing via pre-save hook in model)
-  const user = await authRepository.createUser({ name, email, password });
+  const user = await authRepository.createUser({ name, email, password, phone });
 
   // Generate OTP, hash it, store it
   const otp = generateOtp();

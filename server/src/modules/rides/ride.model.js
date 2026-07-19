@@ -78,11 +78,10 @@ const rideSchema = new Schema(
  * On subsequent saves the Requests module manages availableSeats explicitly,
  * so we only set it when it hasn't been assigned yet.
  */
-rideSchema.pre('save', function (next) {
+rideSchema.pre('save', function () {
   if (this.isNew) {
     this.availableSeats = this.totalSeats;
   }
-  next();
 });
 
 // Compound index for the most common list/search query

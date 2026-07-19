@@ -2,6 +2,7 @@ const ratingRepository = require('./rating.repository');
 const { checkParticipant } = require('../../utils/participant.util');
 const { findRideById } = require('../rides/ride.repository');
 const ApiError = require('../../utils/ApiError');
+const ERROR = require('../../errors/errorCodes');
 const User = require('../auth/user.model');
 const Ride = require('../rides/ride.model');
 const RideRequest = require('../requests/rideRequest.model');
@@ -11,15 +12,15 @@ const RideRequest = require('../requests/rideRequest.model');
  */
 const submitRating = async (rideId, raterId, rateeId, score, comment) => {
   if (raterId.toString() === rateeId.toString()) {
-    throw new ApiError(400, 'You cannot rate yourself');
+    throw new ApiError(400, 'You cannot rate yourself', ERROR.CANNOT_RATE_SELF);
   }
 
   const ride = await findRideById(rideId);
   if (!ride) {
-    throw new ApiError(404, 'Ride not found');
+    throw new ApiError(404, 'Ride not found', ERROR.RIDE_NOT_FOUND);
   }
   if (ride.status !== 'completed') {
-    throw new ApiError(400, 'Cannot rate a ride that is not completed');
+    throw new ApiError(400, 'Cannot rate a ride that is not completed', ERROR.RIDE_NOT_COMPLETED);
   }
 
   // Ensure both users are participants
@@ -29,12 +30,12 @@ const submitRating = async (rideId, raterId, rateeId, score, comment) => {
   ]);
 
   if (!isRaterParticipant || !isRateeParticipant) {
-    throw new ApiError(403, 'Both rater and ratee must be participants of the ride');
+    throw new ApiError(403, 'Both rater and ratee must be participants of the ride', ERROR.NOT_RIDE_PARTICIPANT_RATING);
   }
 
   const existing = await ratingRepository.findExistingRating(rideId, raterId, rateeId);
   if (existing) {
-    throw new ApiError(409, 'Rating already submitted for this user on this ride');
+    throw new ApiError(409, 'Rating already submitted for this user on this ride', ERROR.DUPLICATE_RATING);
   }
 
   const rating = await ratingRepository.createRating({
@@ -61,7 +62,7 @@ const submitRating = async (rideId, raterId, rateeId, score, comment) => {
 const getUserProfile = async (userId) => {
   const user = await User.findById(userId).select('name averageRating totalRatings profilePhoto createdAt');
   if (!user) {
-    throw new ApiError(404, 'User not found');
+    throw new ApiError(404, 'User not found', ERROR.NOT_FOUND);
   }
 
   // Fetch recent ratings

@@ -30,6 +30,7 @@ module.exports = {
 
   // Messages
   NOT_RIDE_PARTICIPANT: 'NOT_RIDE_PARTICIPANT',
+  THREAD_NOT_FOUND: 'THREAD_NOT_FOUND',
 
   // Ratings
   RATING_NOT_FOUND: 'RATING_NOT_FOUND',

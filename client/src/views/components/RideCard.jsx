@@ -81,7 +81,7 @@ export default function RideCard({ ride, onJoin }) {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">Departure</p>
-          <p className="text-xl font-bold text-[#0A1F44] leading-tight">{ride.departureTime}</p>
+          <p className="text-xl font-bold text-[#0A1F44] leading-tight">{new Date(ride.departureTime).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
         </div>
         <button
           id={`join-ride-${ride.id}`}

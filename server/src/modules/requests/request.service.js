@@ -203,7 +203,7 @@ const updateRequestStatus = async (requestId, userId, action, ownerInfo) => {
   }
 
   // Ownership: only the ride's driver can accept/decline
-  const driverId = ride.driver ? ride.driver.toString() : null;
+  const driverId = ride.driver._id ? ride.driver._id.toString() : ride.driver.toString();
   if (driverId !== userId) {
     throw new ApiError(
       403,

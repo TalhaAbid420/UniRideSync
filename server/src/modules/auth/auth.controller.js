@@ -10,8 +10,8 @@ const ApiResponse = require('../../utils/ApiResponse');
 const asyncHandler = require('../../utils/asyncHandler');
 
 const register = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.body;
-  const result = await authService.register({ name, email, password });
+  const { name, email, password, phone } = req.body;
+  const result = await authService.register({ name, email, password, phone });
   res.status(201).json(new ApiResponse(201, result, result.message));
 });
 
