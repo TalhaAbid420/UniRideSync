@@ -1,35 +1,55 @@
-const MOCK_PROFILE = {
-  id: 'usr_001',
-  name: 'Alexander Chen',
-  email: 'alexander.chen@university.edu',
-  avatar: '',
-  rating: 4.9,
-  totalReviews: 128,
-  totalRides: 86,
-  badges: ['Safe Driver', 'Punctual', 'Great Conversation'],
-  isVerified: true,
-  verifiedType: 'Student',
-  major: 'CS Major',
-  year: 'Senior Year',
-  bio: '"Quiet rider, usually listening to podcasts. Always on time and prefer the AC on low."',
-  co2Saved: 142,
-  routesCount: 4,
-  vehicle: { make: 'Toyota', model: 'Camry', year: '2022', color: 'Navy Blue', licensePlate: 'ABC-1234' },
-};
+import { apiRequest } from './api';
+
+function mapProfile(user) {
+  return {
+    id: user._id,
+    name: user.name || '',
+    email: user.email || '',
+    avatar: user.profilePhoto || '',
+    phone: user.phone || '',
+    rating: user.averageRating || 0,
+    totalReviews: user.totalRatings || 0,
+    isVerified: user.isVerified || false,
+    verifiedType: user.role === 'admin' ? 'Faculty' : 'Student',
+    badges: [],
+    major: '',
+    year: '',
+    bio: '',
+    co2Saved: 0,
+    routesCount: 0,
+    totalRides: 0,
+    vehicle: null,
+    createdAt: user.createdAt,
+  };
+}
 
 export async function getUserProfile(id) {
-  await new Promise((r) => setTimeout(r, 400));
-  return MOCK_PROFILE;
+  const response = await apiRequest(`/users/${id}/rating-summary`);
+  const data = response.data;
+  const user = data.user || data;
+  const profile = mapProfile(user);
+  profile.totalRides = data.pastRideCount || 0;
+  profile.recentRatings = data.recentRatings || [];
+  return profile;
 }
 
 export async function getMyProfile() {
-  await new Promise((r) => setTimeout(r, 400));
-  return MOCK_PROFILE;
+  const response = await apiRequest('/auth/me');
+  return mapProfile(response.data);
 }
 
 export async function updateProfile(data) {
-  await new Promise((r) => setTimeout(r, 600));
-  const updated = { ...MOCK_PROFILE, ...data };
-  localStorage.setItem('uniride_user', JSON.stringify(updated));
-  return updated;
+  const payload = {};
+  if (data.name !== undefined) payload.name = data.name;
+  if (data.phone !== undefined) payload.phone = data.phone;
+  if (data.profilePhoto !== undefined) payload.profilePhoto = data.profilePhoto;
+
+  const response = await apiRequest('/auth/me', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+
+  const profile = mapProfile(response.data);
+  localStorage.setItem('uniride_user', JSON.stringify(profile));
+  return profile;
 }

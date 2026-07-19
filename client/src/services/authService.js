@@ -1,103 +1,75 @@
-/**
- * Auth Service
- * Handles authentication operations.
- * Currently uses mock data — swap with real API calls when backend is ready.
- */
+import { apiRequest } from './api';
 
-// ─── Mock Data ──────────────────────────────────────────
-const MOCK_USER = {
-  id: 'usr_001',
-  name: 'Alexander Chen',
-  email: 'alexander.chen@university.edu',
-  avatar: '',
-  rating: 4.9,
-  totalReviews: 128,
-  totalRides: 86,
-  badges: ['Safe Driver', 'Punctual', 'Great Conversation'],
-  isVerified: true,
-  verifiedType: 'Student',
-  major: 'CS Major',
-  year: 'Senior Year',
-  bio: 'Quiet rider, usually listening to podcasts. Always on time and prefer the AC on low.',
-  co2Saved: 142,
-  routesCount: 4,
-  vehicle: {
-    make: 'Toyota',
-    model: 'Camry',
-    year: '2022',
-    color: 'Navy Blue',
-    licensePlate: 'ABC-1234',
-  },
-};
+function mapUser(user) {
+  return {
+    id: user._id,
+    name: user.name || '',
+    email: user.email || '',
+    avatar: user.profilePhoto || '',
+    rating: user.averageRating || 0,
+    totalReviews: user.totalRatings || 0,
+    isVerified: user.isVerified || false,
+    role: user.role || 'student',
+  };
+}
 
-const MOCK_TOKEN = 'mock_jwt_token_uniride_2024';
-
-// ─── Service Methods ────────────────────────────────────
-
-/**
- * Login with university email and password.
- * POST /api/auth/login
- * Body: { email: string, password: string }
- * Response: { user: User, token: string }
- */
 export async function login(email, password) {
-  // TODO: Replace with real API call
-  // return apiRequest('/auth/login', {
-  //   method: 'POST',
-  //   body: JSON.stringify({ email, password }),
-  // });
+  const response = await apiRequest('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
 
-  await new Promise((r) => setTimeout(r, 800)); // Simulate network delay
+  const { accessToken, refreshToken, user } = response.data;
+  const mappedUser = mapUser(user);
+  localStorage.setItem('uniride_token', accessToken);
+  localStorage.setItem('uniride_refresh_token', refreshToken);
+  localStorage.setItem('uniride_user', JSON.stringify(mappedUser));
 
-  if (!email.endsWith('.edu')) {
-    throw new Error('Please use your university email address (.edu)');
-  }
-
-  const user = { ...MOCK_USER, email };
-  localStorage.setItem('uniride_token', MOCK_TOKEN);
-  localStorage.setItem('uniride_user', JSON.stringify(user));
-
-  return { user, token: MOCK_TOKEN };
+  return { user: mappedUser, token: accessToken };
 }
 
-/**
- * Register a new account.
- * POST /api/auth/register
- * Body: { name: string, email: string, password: string }
- * Response: { user: User, token: string }
- */
 export async function register(data) {
-  // TODO: Replace with real API call
-  await new Promise((r) => setTimeout(r, 800));
+  const response = await apiRequest('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
 
-  const user = { ...MOCK_USER, ...data, id: 'usr_' + Date.now() };
-  localStorage.setItem('uniride_token', MOCK_TOKEN);
-  localStorage.setItem('uniride_user', JSON.stringify(user));
-
-  return { user, token: MOCK_TOKEN };
+  return response.data;
 }
 
-/**
- * Logout the current user.
- * POST /api/auth/logout
- */
-export function logout() {
-  localStorage.removeItem('uniride_token');
-  localStorage.removeItem('uniride_user');
+export async function verifyOtp(email, otp) {
+  const response = await apiRequest('/auth/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email, otp }),
+  });
+
+  return response.data;
 }
 
-/**
- * Get the currently authenticated user from local storage.
- * GET /api/auth/me (when backend is ready)
- */
+export async function resendOtp(email) {
+  const response = await apiRequest('/auth/resend-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+
+  return response.data;
+}
+
+export async function logout() {
+  try {
+    await apiRequest('/auth/logout', { method: 'POST' });
+  } finally {
+    localStorage.removeItem('uniride_token');
+    localStorage.removeItem('uniride_refresh_token');
+    localStorage.removeItem('uniride_user');
+  }
+}
+
 export function getCurrentUser() {
   const stored = localStorage.getItem('uniride_user');
   return stored ? JSON.parse(stored) : null;
 }
 
-/**
- * Check if a user is currently authenticated.
- */
 export function isAuthenticated() {
   return !!localStorage.getItem('uniride_token');
 }

@@ -15,10 +15,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../controllers/useAuth';
 
-// ─────────────────────────────────────────────
-// Reusable Components (aligned with LoginPage)
-// ─────────────────────────────────────────────
-
 function InputField({
   label,
   type = 'text',
@@ -105,10 +101,6 @@ function SuccessAlert({ message }) {
   );
 }
 
-// ─────────────────────────────────────────────
-// Validation Utilities
-// ─────────────────────────────────────────────
-
 function validateName(name) {
   if (!name) return 'Full name is required';
   if (name.trim().length < 2) return 'Name must be at least 2 characters';
@@ -136,8 +128,9 @@ function validatePhone(phone) {
 
 function validatePassword(password) {
   if (!password) return 'Password is required';
-  if (password.length < 6) return 'Password must be at least 6 characters';
+  if (password.length < 8) return 'Password must be at least 8 characters';
   if (!/[A-Z]/.test(password)) return 'Must contain at least one uppercase letter';
+  if (!/[a-z]/.test(password)) return 'Must contain at least one lowercase letter';
   if (!/[0-9]/.test(password)) return 'Must contain at least one number';
   return '';
 }
@@ -153,8 +146,8 @@ function getPasswordStrength(password) {
   let score = 0;
   if (password.length >= 8) score++;
   if (/[A-Z]/.test(password)) score++;
+  if (/[a-z]/.test(password)) score++;
   if (/[0-9]/.test(password)) score++;
-  if (/[^A-Za-z0-9]/.test(password)) score++;
   const strengths = [
     { score: 1, label: 'Weak', color: 'bg-red-500' },
     { score: 2, label: 'Fair', color: 'bg-orange-500' },
@@ -163,10 +156,6 @@ function getPasswordStrength(password) {
   ];
   return strengths[Math.min(score - 1, 3)] || { score: 0, label: 'None', color: 'bg-slate-200' };
 }
-
-// ─────────────────────────────────────────────
-// Step 1: Registration Form
-// ─────────────────────────────────────────────
 
 function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLoading }) {
   const passwordStrength = getPasswordStrength(formData.password);
@@ -178,7 +167,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         <p className="text-slate-500 text-sm mt-1">Fill in your details to get started</p>
       </div>
 
-      {/* Full Name */}
       <InputField
         label="Full Name"
         type="text"
@@ -192,7 +180,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         testId="signup-name"
       />
 
-      {/* University Email */}
       <InputField
         label="University Email"
         type="email"
@@ -207,7 +194,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         testId="signup-email"
       />
 
-      {/* Phone Number */}
       <InputField
         label="Phone Number"
         type="tel"
@@ -222,7 +208,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         testId="signup-phone"
       />
 
-      {/* Password */}
       <div className="space-y-2">
         <label className="block text-xs font-semibold text-slate-700">
           Password <span className="text-red-500">*</span>
@@ -252,7 +237,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
           </button>
         </div>
 
-        {/* Password Strength */}
         {formData.password && (
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-xs">
@@ -270,11 +254,14 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
               <li className={/[A-Z]/.test(formData.password) ? 'text-green-600' : ''}>
                 ✓ Uppercase letter
               </li>
+              <li className={/[a-z]/.test(formData.password) ? 'text-green-600' : ''}>
+                ✓ Lowercase letter
+              </li>
               <li className={/[0-9]/.test(formData.password) ? 'text-green-600' : ''}>
                 ✓ Number
               </li>
-              <li className={formData.password.length >= 6 ? 'text-green-600' : ''}>
-                ✓ At least 6 characters
+              <li className={formData.password.length >= 8 ? 'text-green-600' : ''}>
+                ✓ At least 8 characters
               </li>
             </ul>
           </div>
@@ -288,7 +275,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         )}
       </div>
 
-      {/* Confirm Password */}
       <div className="space-y-2">
         <label className="block text-xs font-semibold text-slate-700">
           Confirm Password <span className="text-red-500">*</span>
@@ -323,7 +309,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
             )}
           </button>
         </div>
-        {/* Match indicator */}
         {formData.confirmPassword && !errors.confirmPassword && (
           <div className="flex items-center gap-1 text-green-600 text-xs mt-1">
             <CheckCircle className="w-3 h-3" />
@@ -338,7 +323,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         )}
       </div>
 
-      {/* Terms & Conditions */}
       <label className="flex items-start gap-2 text-sm text-slate-600 cursor-pointer py-1 hover:text-slate-700 transition-colors">
         <input
           type="checkbox"
@@ -365,7 +349,6 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         </div>
       )}
 
-      {/* Submit Button */}
       <button
         type="submit"
         disabled={isLoading || !formData.agreeToTerms}
@@ -375,7 +358,7 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         {isLoading ? (
           <>
             <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            <span>Verifying...</span>
+            <span>Creating Account...</span>
           </>
         ) : (
           <>
@@ -385,22 +368,12 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
         )}
       </button>
 
-      {/* Divider */}
       <div className="flex items-center gap-3 my-4">
         <div className="flex-1 h-px bg-slate-200"></div>
         <span className="text-xs text-slate-400 font-medium">OR</span>
         <div className="flex-1 h-px bg-slate-200"></div>
       </div>
 
-      {/* University Portal */}
-      <button
-        type="button"
-        className="w-full flex items-center justify-center gap-2 border border-slate-300 text-slate-700 font-semibold py-2.5 rounded-lg hover:bg-slate-50 hover:border-slate-400 transition-all text-sm"
-      >
-        🎓 Sign up with University Portal
-      </button>
-
-      {/* Login Link */}
       <p className="text-center text-xs text-slate-600 mt-4">
         Already have an account?{' '}
         <Link
@@ -414,11 +387,7 @@ function Step1Form({ formData, errors, touched, onChange, onBlur, onSubmit, isLo
   );
 }
 
-// ─────────────────────────────────────────────
-// Step 2: OTP Verification
-// ─────────────────────────────────────────────
-
-function Step2Form({ email, otp, onOtpChange, onOtpKeyDown, onSubmit, onBack, error, isLoading, success }) {
+function Step2Form({ email, otp, onOtpChange, onOtpKeyDown, onSubmit, onBack, onResend, error, isLoading, success }) {
   const otpComplete = otp.every((digit) => digit !== '');
 
   return (
@@ -434,7 +403,6 @@ function Step2Form({ email, otp, onOtpChange, onOtpKeyDown, onSubmit, onBack, er
         </p>
       </div>
 
-      {/* OTP Inputs */}
       <div className="flex justify-between gap-2">
         {otp.map((digit, idx) => (
           <input
@@ -453,19 +421,9 @@ function Step2Form({ email, otp, onOtpChange, onOtpKeyDown, onSubmit, onBack, er
         ))}
       </div>
 
-      {/* Demo hint */}
-      <div className="text-center text-xs text-slate-400 bg-slate-50 py-2.5 rounded-lg">
-        Demo code:{' '}
-        <span className="font-semibold text-slate-600 bg-white px-2 py-1 rounded border border-slate-200">
-          123456
-        </span>
-      </div>
-
-      {/* Alerts */}
       <ErrorAlert message={error} />
       <SuccessAlert message={success} />
 
-      {/* Buttons */}
       <div className="flex gap-3">
         <button
           type="button"
@@ -490,12 +448,11 @@ function Step2Form({ email, otp, onOtpChange, onOtpKeyDown, onSubmit, onBack, er
         </button>
       </div>
 
-      {/* Resend */}
       <p className="text-center text-xs text-slate-400">
         Didn't receive the code?{' '}
         <button
           type="button"
-          onClick={() => alert('Verification code resent! (Simulated)')}
+          onClick={onResend}
           className="text-teal-600 font-semibold hover:text-teal-700 transition-colors bg-transparent border-0 cursor-pointer"
         >
           Resend
@@ -505,16 +462,13 @@ function Step2Form({ email, otp, onOtpChange, onOtpKeyDown, onSubmit, onBack, er
   );
 }
 
-// ─────────────────────────────────────────────
-// Main SignupPage Component
-// ─────────────────────────────────────────────
-
 export default function SignupPage() {
-  const { register, loading, error: authError } = useAuth();
+  const { register, verifyOtp, resendOtp, loading, error: authError } = useAuth();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);
   const [success, setSuccess] = useState('');
+  const [resendMessage, setResendMessage] = useState('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -548,7 +502,6 @@ export default function SignupPage() {
     agreeToTerms: false,
   });
 
-  // Live validation on change
   useEffect(() => {
     if (touched.name) setErrors((p) => ({ ...p, name: validateName(formData.name) }));
   }, [formData.name, touched.name]);
@@ -582,9 +535,10 @@ export default function SignupPage() {
   }, []);
 
   const handleStep1Submit = useCallback(
-    (e) => {
+    async (e) => {
       e.preventDefault();
       setSuccess('');
+      setResendMessage('');
 
       const nameError = validateName(formData.name);
       const emailError = validateEmail(formData.email);
@@ -598,9 +552,18 @@ export default function SignupPage() {
 
       if (nameError || emailError || phoneError || passwordError || confirmPasswordError || termsError) return;
 
-      setStep(2);
+      try {
+        await register({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+        });
+        setStep(2);
+      } catch (err) {
+        setErrors((prev) => ({ ...prev, email: err.message || 'Registration failed' }));
+      }
     },
-    [formData]
+    [formData, register]
   );
 
   const handleOtpChange = useCallback(
@@ -625,6 +588,16 @@ export default function SignupPage() {
     [otp]
   );
 
+  const handleResend = useCallback(async () => {
+    setResendMessage('');
+    try {
+      await resendOtp(formData.email);
+      setResendMessage('A new verification code has been sent!');
+    } catch (err) {
+      setErrors((prev) => ({ ...prev, otp: err.message || 'Failed to resend code' }));
+    }
+  }, [formData.email, resendOtp]);
+
   const handleStep2Submit = useCallback(
     async (e) => {
       e.preventDefault();
@@ -638,37 +611,27 @@ export default function SignupPage() {
       setErrors((prev) => ({ ...prev, otp: '' }));
 
       try {
-        await register({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          password: formData.password,
-          isVerified: true,
-        });
+        await verifyOtp(formData.email, enteredOtp);
         setSuccess('Account created! Redirecting...');
         setTimeout(() => navigate('/dashboard'), 500);
       } catch (err) {
-        setErrors((prev) => ({ ...prev, otp: err.message || 'Registration failed' }));
+        setErrors((prev) => ({ ...prev, otp: err.message || 'Verification failed' }));
       }
     },
-    [formData, otp, register, navigate]
+    [formData.email, otp, verifyOtp, navigate]
   );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Decorative blobs */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl -z-10"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl -z-10"></div>
 
       <div className="w-full max-w-md">
-        {/* Page subtitle */}
         <div className="text-center mt-8 mb-4">
           <p className="text-slate-300 text-xl text-center">Create your UniRideSync account</p>
         </div>
 
-        {/* Card */}
         <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-xl overflow-hidden border border-white/20">
-
           <div
             className="h-28 bg-cover bg-center relative sm:h-32"
             style={{
@@ -679,7 +642,6 @@ export default function SignupPage() {
             <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-white"></div>
           </div>
 
-          {/* Form */}
           <div className="px-6 py-6 sm:px-8">
             {step === 1 && (
               <Step1Form
@@ -700,9 +662,10 @@ export default function SignupPage() {
                 onOtpKeyDown={handleOtpKeyDown}
                 onSubmit={handleStep2Submit}
                 onBack={() => setStep(1)}
+                onResend={handleResend}
                 error={errors.otp || authError}
                 isLoading={loading}
-                success={success}
+                success={success || resendMessage}
               />
             )}
           </div>

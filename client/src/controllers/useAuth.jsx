@@ -1,9 +1,12 @@
-/**
- * useAuth Controller Hook
- * Manages authentication state and operations.
- */
 import { useState, useEffect, createContext, useContext } from 'react';
-import { login as loginService, logout as logoutService, getCurrentUser, register as registerService } from '../services/authService';
+import {
+  login as loginService,
+  logout as logoutService,
+  getCurrentUser,
+  register as registerService,
+  verifyOtp as verifyOtpService,
+  resendOtp as resendOtpService,
+} from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -11,6 +14,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [pendingRegistration, setPendingRegistration] = useState(null);
 
   useEffect(() => {
     const storedUser = getCurrentUser();
@@ -37,9 +41,9 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
-      const { user: newUser } = await registerService(data);
-      setUser(newUser);
-      return newUser;
+      const result = await registerService(data);
+      setPendingRegistration({ email: data.email, password: data.password });
+      return result;
     } catch (err) {
       setError(err.message);
       throw err;
@@ -48,13 +52,57 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const logout = () => {
-    logoutService();
-    setUser(null);
+  const verifyOtp = async (email, otp) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await verifyOtpService(email, otp);
+      if (pendingRegistration?.email === email && pendingRegistration?.password) {
+        const { user: loggedInUser } = await loginService(email, pendingRegistration.password);
+        setUser(loggedInUser);
+        setPendingRegistration(null);
+        return loggedInUser;
+      }
+      return null;
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendOtp = async (email) => {
+    try {
+      return await resendOtpService(email);
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await logoutService();
+    } finally {
+      setUser(null);
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, register, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        error,
+        login,
+        register,
+        verifyOtp,
+        resendOtp,
+        logout,
+        isAuthenticated: !!user,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
